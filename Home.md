@@ -2,6 +2,6 @@ Welcome to the DreamRun engine Wiki.
 
 ### Navigation
 
-1. [Introdution](https://github.com/tetyastan/DreamRun/wiki/Introdution)
+1. [Introduction](https://github.com/tetyastan/DreamRun/wiki/Introdution)
 
 *(... To Be Continued...)*
