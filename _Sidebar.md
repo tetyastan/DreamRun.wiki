@@ -1,8 +1,13 @@
-## DreamRun Engine
+## 🌌 DreamRun Engine
 
-- [Home](Home.md)
-- [Introduction](Introduction.md)
-- [Project Architecture](Project-Architecture.md)
-- [Syntax Reference](Syntax-Reference.md)
-- [API Reference](API-Reference.md)
-- [Deployment Guide](Deployment-Guide.md)
+**📖 Getting Started**
+- [🏠 Home](Home)
+- [✨ Introduction](Introduction)
+
+**🛠 Development**
+- [🏗 Project Architecture](Project-Architecture)
+- [📝 Syntax Reference](Syntax-Reference)
+
+**⚙️ Technical Details**
+- [🔌 API Reference](API-Reference)
+- [🚀 Deployment Guide](Deployment-Guide)
