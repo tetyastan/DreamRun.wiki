@@ -56,3 +56,9 @@ _**Designers**_ who want control over presentation without touching logic. CSS f
 
 ### It is a template.
 It gives you a working engine and a clean structure. Turning it into a commercial product is a deliberate, documented process — see Production Notes in the README.
+
+## Where to go from here?
+- [Project Architecture](Project-Architecture.md) — Dive deeper into how the frontend and backend interact.
+- [Syntax Reference](Syntax-Reference.md) — Learn how to write scenarios using the `.dreamrun` language.
+- [API Reference](API-Reference.md) — View the REST API endpoints used for client-server communication.
+- [Deployment Guide](Deployment-Guide.md) — Learn how to prepare and deploy your visual novel to production.
