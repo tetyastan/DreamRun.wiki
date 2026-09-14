@@ -5,8 +5,8 @@ Scenarios are written in `.dreamrun` files, a custom line-based scripting langua
 
 ## Table of Contents
 
-- [Introduction](Introduction.md) — What is DreamRun and what problems does it solve?
-- [Project Architecture](Project-Architecture.md) — How the frontend and backend interact.
-- [Syntax Reference](Syntax-Reference.md) — How to write scenarios using `.dreamrun`.
-- [API Reference](API-Reference.md) — REST API endpoints for client-server communication.
-- [Deployment Guide](Deployment-Guide.md) — How to prepare and deploy your game.
+- [Introduction](Introduction) — What is DreamRun and what problems does it solve?
+- [Project Architecture](Project-Architecture) — How the frontend and backend interact.
+- [Syntax Reference](Syntax-Reference) — How to write scenarios using `.dreamrun`.
+- [API Reference](API-Reference) — REST API endpoints for client-server communication.
+- [Deployment Guide](Deployment-Guide) — How to prepare and deploy your game.
