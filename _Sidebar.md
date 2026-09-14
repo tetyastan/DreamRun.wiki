@@ -1,13 +1,13 @@
 # 🌌 DreamRun Engine
 
-### 📖 Getting Started
-- [🏠 Home](Home)
-- [✨ Introduction](Introduction)
+## 📖 Getting Started
+### [🏠 Home](Home)
+### [✨ Introduction](Introduction)
 
-### 🛠 Development
-- [🏗 Project Architecture](Project-Architecture)
-- [📝 Syntax Reference](Syntax-Reference)
+## 🛠 Development
+### [🏗 Project Architecture](Project-Architecture)
+### [📝 Syntax Reference](Syntax-Reference)
 
-### ⚙️ Technical Details
-- [🔌 API Reference](API-Reference)
-- [🚀 Deployment Guide](Deployment-Guide)
+## ⚙️ Technical Details
+### [🔌 API Reference](API-Reference)
+### [🚀 Deployment Guide](Deployment-Guide)
