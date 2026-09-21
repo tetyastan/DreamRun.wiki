@@ -1,58 +1,82 @@
 # DreamRun Syntax Reference
 
 DreamRun uses a custom line-based, declarative scripting language. Files have the `.dreamrun` extension.
-As mentioned in the Introduction, DreamRun turns repetitive visual novel logic into single declarative tags, making the story the primary content of the file.
 
 ## Comments
+
 - `##` for section comments.
 - `#` for standard comments.
 
 ## Dialogue
-Dialogue lines are denoted by the `>` character before the string.
+
+Dialogue lines are denoted by the `>` character.
 
 **Anonymous dialogue:**
-```dreamrun
+
+```
 > "Hello, world!"
 ```
 
 **Named speaker:**
-```dreamrun
+
+```
 Alice > "Hi there!"
 ```
 
-**Speaker via Python Variable (Character object or string):**
-```dreamrun
+**Speaker via variable (Character object or string):**
+
+```
 :hero: > "I'm ready!"
 ```
-*(Where `hero` is a variable in the Python environment, often a `Character("Name")` object).*
 
-**String Interpolation:**
-Variables from the Python environment can be injected into dialogue using `{variable}` syntax.
-```dreamrun
-[python "player_name = 'listovka02'" /]
+Where `hero` is a variable in the runtime environment, often a `Character("Name")` object.
+
+**String interpolation:**
+
+Variables from the runtime environment can be injected into dialogue using `{variable}` syntax.
+
+```
+[ts "player_name = 'listovka02'" /]
 > "Hello, {player_name}!"
 ```
 
-## Logic & Control Flow
+## Logic and Control Flow
 
-**Python Blocks:**
-Full Python code can be written between `[python]` and `[/python]`. Variables are saved to the session environment.
-```dreamrun
+**TypeScript blocks:**
+
+Full TypeScript can be written between `[ts]` and `[/ts]`. Variables are saved to the session environment.
+
+```
+[ts]
+hero = new Character('Hero', { hp: 100 })
+theme_music = '/audio/ambient.wav'
+[/ts]
+```
+
+**Inline TypeScript:**
+
+```
+[ts "hero.hp -= 10" /]
+```
+
+**Python blocks:**
+
+Python runs in a browser-side Pyodide sandbox and shares the same environment as TypeScript. Variables assigned at the top level are copied back to the JS env after the block finishes.
+
+```
+[python "hero.gold += 50" /]
+```
+
+```
 [python]
-# Setup native characters and variables
-from src.core import Character
-hero = Character("Hero", hp=100)
-theme_music = "/audio/ambient.wav"
+hero.hp = max(0, hero.hp - 25)
+hero.flags.append('wounded')
 [/python]
 ```
 
-**Inline Python:**
-```dreamrun
-[python "hero.hp -= 10" /]
-```
-
 **Conditionals:**
-```dreamrun
+
+```
 [if hero.hp > 50]
   > "I feel great."
 [elif hero.hp > 20]
@@ -62,19 +86,24 @@ theme_music = "/audio/ambient.wav"
 [/if]
 ```
 
-**Labels and Jumps:**
-```dreamrun
+**Labels and jumps:**
+
+```
 [ref subroutine]
 > "Inside subroutine."
 [/ref]
 
-[jump subroutine] ## Pushes to return stack and comes back
-[goto subroutine] ## Unconditional jump, no return
+[jump subroutine]  ## Pushes to return stack and comes back
+[goto subroutine]  ## Unconditional jump, no return
 ```
 
+The compiler resolves both to absolute indices in the flat step array. A `[ref]` body is emitted at the end of the array, followed by an implicit return step that pops the return stack.
+
 ## Choices
+
 Choices wait for player input before continuing.
-```dreamrun
+
+```
 [choice]
   [answer "Go left"]
     > "You went left."
@@ -85,59 +114,69 @@ Choices wait for player input before continuing.
 [/choice]
 ```
 
-## Media & Engine Commands
+Each `[answer]` branch becomes a contiguous segment of the flat step array. The choice step stores only the start address of each branch and a shared `after` address where all branches converge.
 
-**Images (Multi-layered):**
-Images support layers and custom CSS styles. Paths must be absolute or relative to the `/assets/` directory. Variables can be passed using curly braces `{variable}` without quotes.
-```dreamrun
+## Media and Engine Commands
+
+**Images (multi-layered):**
+
+```
 [image show "/bg/room.png" bg_id 0 "/styles/viewport.css" "none" /]
 [image modify "/bg/room_dark.png" bg_id 0 "/styles/viewport.css" "none" /]
 [image hide bg_id /]
 ```
 
-**Next Act:**
-Swaps the entire script file.
-```dreamrun
+Paths are resolved relative to `/assets/`. Missing files raise a structured error before the frame reaches the client. Layers are ordered by the integer passed as the third argument.
+
+**Next act:**
+
+```
 [next "chapter2.dreamrun" /]
 ```
 
+The compiler resolves this to a `goto` pointing at the first step of the next act in the flat array. Every reachable act is compiled into the same array; there is no per-act loading at runtime.
+
 **Config override:**
-Loads a Python configuration script into the environment (evaluates the python code and updates `env`).
-```dreamrun
-[config "custom_vars.py" /]
+
+```
+[config "custom_vars" /]
 ```
 
+Loads a `.ts` config file from `static/config/` into the runtime environment. The file's named exports are merged into `env`.
+
 **Pausing:**
-Pause execution for a specific duration in milliseconds. The `block` modifier stops the player from advancing until the pause finishes.
-```dreamrun
+
+```
+[pause 1000 /]
 [pause 1000 block /]
 ```
 
+Pauses execution for the given number of milliseconds. The `block` modifier prevents the player from advancing until the pause finishes.
+
 **Pass:**
-Deliberate no-op.
-```dreamrun
+
+```
 [pass /]
 ```
 
-## Audio & Ramp Transitions
+Deliberate no-op.
 
-Audio commands take the format `[audio action path/id options /]`.
-Variables can be passed using curly braces `{variable}` without quotes.
+## Audio and Ramp Transitions
 
-**The `Ramp` Object:**
-`Ramp(to_value, duration_ms, from_value=None)` is a native proxy object for smooth numeric transitions. It acts as a float in python but passes animation durations to the frontend!
+Audio commands take the form `[audio action path/id options /]`.
 
-```dreamrun
-[python]
-fade_in = Ramp(1.0, 3000, 0.0) # Fade to 1.0 over 3 seconds starting from 0.0
-[/python]
+**The Ramp object:**
 
-# Start music using Ramp for volume
+`Ramp(to_value, duration_ms, from_value)` is a numeric proxy that carries an animation duration. It behaves like a number in arithmetic and comparisons, but serializes to `{ from, to, duration_ms }` when passed to the client.
+
+```
+[ts "fade_in = new Ramp(1.0, 3000, 0.0)" /]
+
 [audio music "/audio/bgm.mp3" my_bgm_track {fade_in} 1.0 /]
-
-# Later modify the volume (using a standard float or another Ramp)
 [audio modify my_bgm_track 0.5 1.0 /]
-
 [audio stop my_bgm_track /]
 ```
+
 Actions: `sound`, `music`, `modify`, `pause`, `resume`, `stop`.
+
+Audio commands issued between two visible frames are attached to the next visible frame and applied by the client in order. They are also recorded during save replay so that loading a save reconstructs the exact audio state.
